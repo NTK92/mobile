@@ -1,0 +1,33 @@
+# Описание проекта Flutter: имя, зависимости, ресурсы (картинки).
+name: coffee_shop
+description: "Кофейня — учебное приложение: меню по сети (HTTP/JSON через Fake-сервер), корзина в файле, заказы в SQLite, фасад."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  # Dart 3 — встроенный Null Safety, records, switch-выражения
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # HTTP-клиент. Нам важен абстрактный http.Client — его мы подменяем Fake-сервером
+  http: ^1.2.0
+  # SQLite для Android/iOS
+  sqflite: ^2.3.0
+  # Склейка путей (join) для файла базы данных
+  path: ^1.9.0
+  # Путь к папке документов приложения (для JSON-файла корзины)
+  path_provider: ^2.1.0
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  # Все картинки из папки assets/images попадают в сборку
+  assets:
+    - assets/images/

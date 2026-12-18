@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Фон системной заставки при запуске: средний тон фирменного градиента -->
+    <color name="splash_background">#5D4037</color>
+</resources>
