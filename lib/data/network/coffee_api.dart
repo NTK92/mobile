@@ -72,13 +72,12 @@ class CoffeeApi {
         .toList();
   }
 
-  /// GET /menu?category=..&q=.. → краткие карточки товаров.
-  /// Оба параметра необязательные (nullable): не передали — не фильтруем.
-  Future<List<Product>> fetchMenu({String? categoryId, String? query}) async {
+  /// GET /menu?category=.. → краткие карточки товаров.
+  /// Параметр необязательный (nullable): не передали — придёт всё меню.
+  Future<List<Product>> fetchMenu({String? categoryId}) async {
     final params = <String, String>{
       // «collection if»: пара попадёт в Map, только если условие истинно
       if (categoryId != null) 'category': categoryId,
-      if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
     };
     final json = await _get('/menu', params) as List<dynamic>;
     return json.map((e) => Product.fromJson(e as Map<String, dynamic>)).toList();

@@ -69,8 +69,8 @@ class CoffeeShopFacade {
 
   Future<List<MenuCategory>> getCategories() => _api.fetchCategories();
 
-  Future<List<Product>> getMenu({String? categoryId, String? query}) =>
-      _api.fetchMenu(categoryId: categoryId, query: query);
+  Future<List<Product>> getMenu({String? categoryId}) =>
+      _api.fetchMenu(categoryId: categoryId);
 
   Future<Product> getProduct(int id) => _api.fetchProduct(id);
 

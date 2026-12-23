@@ -41,11 +41,6 @@ void main() {
       expect(desserts.every((p) => p.categoryId == 'dessert'), isTrue);
     });
 
-    test('поиск без учёта регистра', () async {
-      final titles = (await api.fetchMenu(query: 'ЛАТТЕ')).map((p) => p.title);
-      expect(titles, containsAll(['Латте', 'Айс-латте', 'Матча-латте']));
-    });
-
     test('список — краткие карточки, детали — с размерами и добавками', () async {
       final summary = (await api.fetchMenu()).firstWhere((p) => p.id == 2);
       expect(summary.hasDetails, isFalse);

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../facade/coffee_shop_facade.dart';
@@ -11,7 +9,7 @@ import '../widgets/product_card.dart';
 import '../widgets/promo_banner_card.dart';
 import 'product_screen.dart';
 
-/// Вкладка «Меню»: поиск, категории, акции и список товаров.
+/// Вкладка «Меню»: категории, акции и список товаров.
 /// Все данные приходят по сети (через фасад → CoffeeApi → Fake-сервер).
 class MenuTab extends StatefulWidget {
   const MenuTab({super.key, required this.facade, required this.onOpenCart});
@@ -26,31 +24,17 @@ class MenuTab extends StatefulWidget {
 }
 
 class _MenuTabState extends State<MenuTab> {
-  final _searchController = TextEditingController();
-
   List<MenuCategory> _categories = [];
   String? _selectedCategoryId; // null — «Все»
-  String _query = '';
 
   // `late` — значение присвоим в initState, до первого build.
   late Future<List<Product>> _menuFuture;
   late Future<List<PromoBanner>> _promosFuture;
 
-  /// Таймер «debounce»: ищем не на каждую букву, а через 400 мс после последней.
-  Timer? _debounce;
-
   @override
   void initState() {
     super.initState();
     _loadAll();
-  }
-
-  @override
-  void dispose() {
-    // Ресурсы, которые создал State, нужно освобождать.
-    _debounce?.cancel();
-    _searchController.dispose();
-    super.dispose();
   }
 
   void _loadAll() {
@@ -63,10 +47,7 @@ class _MenuTabState extends State<MenuTab> {
     _menuFuture = _requestMenu();
   }
 
-  Future<List<Product>> _requestMenu() => widget.facade.getMenu(
-        categoryId: _selectedCategoryId,
-        query: _query,
-      );
+  Future<List<Product>> _requestMenu() => widget.facade.getMenu(categoryId: _selectedCategoryId);
 
   Future<void> _loadCategories() async {
     try {
@@ -87,15 +68,6 @@ class _MenuTabState extends State<MenuTab> {
       });
 
   void _retry() => setState(_loadAll);
-
-  void _onSearchChanged(String text) {
-    setState(() {}); // перерисовать крестик «очистить» в поле поиска
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 400), () {
-      _query = text;
-      _reloadMenu();
-    });
-  }
 
   void _selectCategory(String? id) {
     _selectedCategoryId = id;
@@ -151,30 +123,6 @@ class _MenuTabState extends State<MenuTab> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // ---- Поиск ----
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: TextField(
-            controller: _searchController,
-            onChanged: _onSearchChanged,
-            decoration: InputDecoration(
-              hintText: 'Найти напиток или десерт',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchController.text.isEmpty
-                  ? null
-                  : IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        _searchController.clear();
-                        _onSearchChanged('');
-                      },
-                    ),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(28)),
-              isDense: true,
-            ),
-          ),
-        ),
-
         // ---- Категории: горизонтальный ListView ----
         SizedBox(
           height: 52,
@@ -223,7 +171,7 @@ class _MenuTabState extends State<MenuTab> {
               }
 
               final products = snapshot.data ?? const <Product>[];
-              final showPromos = _selectedCategoryId == null && _query.isEmpty;
+              final showPromos = _selectedCategoryId == null;
 
               return RefreshIndicator(
                 onRefresh: () async {
@@ -244,9 +192,9 @@ class _MenuTabState extends State<MenuTab> {
                       const Padding(
                         padding: EdgeInsets.only(top: 48),
                         child: EmptyState(
-                          icon: Icons.search_off,
-                          title: 'Ничего не найдено',
-                          message: 'Попробуйте изменить запрос или категорию',
+                          icon: Icons.local_cafe_outlined,
+                          title: 'Здесь пока пусто',
+                          message: 'В этой категории ещё нет товаров',
                         ),
                       )
                     else

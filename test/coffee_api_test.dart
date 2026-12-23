@@ -24,13 +24,12 @@ void main() {
     });
     final api = CoffeeApi(client: stub, baseUrl: baseUrl);
 
-    final menu = await api.fetchMenu(categoryId: 'coffee', query: '  капу ');
+    final menu = await api.fetchMenu(categoryId: 'coffee');
 
     expect(menu.single.title, 'Капучино'); // кириллица декодирована верно
     expect(menu.single.tag, 'Хит');
     final url = stub.requests.single.url;
     expect(url.queryParameters['category'], 'coffee');
-    expect(url.queryParameters['q'], 'капу'); // пробелы обрезаны
   });
 
   test('без фильтров параметры в URL не добавляются', () async {

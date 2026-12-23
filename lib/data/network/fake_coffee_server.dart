@@ -12,7 +12,7 @@ import 'fake_data.dart';
 /// В отличие от Stub (который просто отдаёт заранее заготовленный ответ),
 /// у Fake есть настоящая логика и состояние:
 ///  * разбирает URL и метод запроса (маршрутизация);
-///  * фильтрует меню по категории и поисковой строке;
+///  * фильтрует меню по категории;
 ///  * проверяет промокоды и состав заказа, сам считает сумму и скидку;
 ///  * ЗАПОМИНАЕТ созданные заказы (в памяти) и со временем меняет их статус;
 ///  * отвечает кодами 200/201/400/404, как настоящий backend.
@@ -108,17 +108,12 @@ class FakeCoffeeServer extends http.BaseClient {
   // Обработчики маршрутов
   // ---------------------------------------------------------------------------
 
-  /// GET /menu?category=coffee&q=латте
+  /// GET /menu?category=coffee
   ({int status, Object body}) _menu(Map<String, String> query) {
-    final category = query['category'];
-    final search = query['q']?.toLowerCase(); // `?.` — если q нет, search == null
+    final category = query['category']; // null, если параметра нет в адресе
 
     final result = _products
         .where((p) => category == null || p['category'] == category)
-        .where((p) =>
-            search == null ||
-            (p['title'] as String).toLowerCase().contains(search) ||
-            (p['description'] as String).toLowerCase().contains(search))
         .map(_summary)
         .toList();
     return (status: 200, body: result);

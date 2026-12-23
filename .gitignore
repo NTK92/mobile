@@ -5,3 +5,5 @@ build/
 .flutter-plugins-dependencies
 .idea/
 *.iml
+# Widget Preview related
+.widget_preview/
