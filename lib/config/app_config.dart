@@ -14,10 +14,10 @@ class AppConfig {
   static const bool useFakeServer = true;
 
   /// Искусственная задержка ответа Fake-сервера, чтобы был виден индикатор загрузки.
-  static const Duration fakeLatency = Duration(milliseconds: 700);
+  static const Duration fakeLatency = Duration(milliseconds: 900);
 
   /// Минимальное время показа экрана загрузки при запуске.
-  static const Duration splashMinDuration = Duration(milliseconds: 1200);
+  static const Duration splashMinDuration = Duration(milliseconds: 1500);
 
   /// Переключатель «Нет сети» для демонстрации ошибок сети.
   /// ValueNotifier — простой наблюдаемый объект: UI подписывается на него

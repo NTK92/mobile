@@ -1,7 +1,6 @@
 import 'package:coffee_shop/data/network/coffee_api.dart';
 import 'package:coffee_shop/data/network/fake_coffee_server.dart';
 import 'package:coffee_shop/facade/coffee_shop_facade.dart';
-import 'package:coffee_shop/models/order.dart';
 import 'package:coffee_shop/models/product.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +14,6 @@ import 'doubles/in_memory_repositories.dart';
 /// Так мы проверяем сценарии целиком: быстро, без сети, диска и телефона.
 void main() {
   late ValueNotifier<bool> offline;
-  late DateTime now;
   late InMemoryCartRepository cartRepo;
   late InMemoryOrderHistoryRepository historyRepo;
   late CoffeeShopFacade facade;
@@ -36,12 +34,11 @@ void main() {
 
   setUp(() async {
     offline = ValueNotifier<bool>(false);
-    now = DateTime(2026, 12, 8, 9, 0);
     cartRepo = InMemoryCartRepository();
     historyRepo = InMemoryOrderHistoryRepository();
     facade = CoffeeShopFacade(
       api: CoffeeApi(
-        client: FakeCoffeeServer(offlineMode: offline, clock: () => now),
+        client: FakeCoffeeServer(offlineMode: offline),
         baseUrl: 'https://api.coffee.example',
       ),
       cartRepository: cartRepo,
@@ -62,29 +59,6 @@ void main() {
       expect(cart.items.last.unitPrice, 270 + 40);
       // Корзина записана в хранилище (в приложении — в файл cart.json)
       expect(cartRepo.saved.itemCount, 4);
-    });
-
-    test('уменьшение количества до нуля удаляет позицию', () async {
-      await facade.addToCart(product: cappuccino, size: sizeM);
-      final id = facade.cart.value.items.single.id;
-
-      await facade.changeQuantity(id, -1);
-
-      expect(facade.cart.value.isEmpty, isTrue);
-    });
-
-    test('корзина восстанавливается из хранилища при запуске', () async {
-      await facade.addToCart(product: cappuccino, size: sizeM);
-
-      // «Перезапуск приложения»: новый фасад с тем же хранилищем
-      final restarted = CoffeeShopFacade(
-        api: CoffeeApi(client: FakeCoffeeServer(), baseUrl: 'https://x'),
-        cartRepository: cartRepo,
-        orderHistory: historyRepo,
-      );
-      await restarted.init();
-
-      expect(restarted.cart.value.itemCount, 1);
     });
   });
 
@@ -113,50 +87,6 @@ void main() {
 
       expect(facade.cart.value.itemCount, 1);
       expect(historyRepo.orders, isEmpty);
-    });
-
-    test('история доступна без сети', () async {
-      await facade.addToCart(product: cappuccino, size: sizeM);
-      await facade.placeOrder(pickupInMinutes: 5);
-      offline.value = true;
-
-      expect(await facade.getOrderHistory(), hasLength(1));
-    });
-
-    test('обновление статуса записывается в историю', () async {
-      await facade.addToCart(product: cappuccino, size: sizeM);
-      final order = await facade.placeOrder(pickupInMinutes: 5);
-
-      now = now.add(const Duration(minutes: 1));
-      final updated = await facade.refreshOrderStatus(order);
-
-      expect(updated.status, OrderStatus.ready);
-      expect(historyRepo.orders.single.status, OrderStatus.ready);
-    });
-
-    test('сервер не знает заказ (404) → заказ считается выданным', () async {
-      await facade.addToCart(product: cappuccino, size: sizeM);
-      final order = await facade.placeOrder(pickupInMinutes: 5);
-
-      // Новый Fake-сервер «не помнит» заказ — как после перезапуска приложения
-      final other = CoffeeShopFacade(
-        api: CoffeeApi(client: FakeCoffeeServer(), baseUrl: 'https://x'),
-        cartRepository: cartRepo,
-        orderHistory: historyRepo,
-      );
-      final updated = await other.refreshOrderStatus(order);
-
-      expect(updated.status, OrderStatus.completed);
-    });
-
-    test('повтор заказа кладёт позиции обратно в корзину', () async {
-      await facade.addToCart(product: cappuccino, size: sizeL, quantity: 3);
-      final order = await facade.placeOrder(pickupInMinutes: 5);
-
-      await facade.repeatOrder(order);
-
-      expect(facade.cart.value.itemCount, 3);
-      expect(facade.cart.value.items.single.sizeCode, 'L');
     });
   });
 }

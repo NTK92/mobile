@@ -111,7 +111,7 @@ class _OrdersTabState extends State<OrdersTab> {
         final order = _orders[index];
         return Dismissible(
           key: ValueKey(order.id),
-          direction: DismissDirection.endToStart,
+          direction: DismissDirection.startToEnd,
           background: Container(
             color: Theme.of(context).colorScheme.errorContainer,
             alignment: Alignment.centerRight,
