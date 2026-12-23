@@ -106,7 +106,7 @@ class CoffeeShopFacade {
     } else {
       items.add(newItem);
     }
-    await _updateCart(cart.value.withItems(items));
+    await _updateCart(Cart(items: items));
   }
 
   /// Меняет количество на [delta] (+1 / −1). Дошло до нуля — позиция удаляется.
@@ -120,24 +120,14 @@ class CoffeeShopFacade {
       final quantity = item.quantity + delta;
       if (quantity > 0) items.add(item.copyWith(quantity: quantity));
     }
-    await _updateCart(cart.value.withItems(items));
+    await _updateCart(Cart(items: items));
   }
 
   Future<void> removeFromCart(String itemId) => _updateCart(
-        cart.value.withItems(cart.value.items.where((i) => i.id != itemId).toList()),
+        Cart(items: cart.value.items.where((i) => i.id != itemId).toList()),
       );
 
   Future<void> clearCart() => _updateCart(const Cart());
-
-  /// Проверяет промокод на СЕРВЕРЕ и сохраняет его в ФАЙЛ корзины.
-  /// Пример сценария, где фасад объединяет две подсистемы.
-  Future<PromoCode> applyPromoCode(String code) async {
-    final promo = await _api.validatePromoCode(code);
-    await _updateCart(cart.value.withPromo(promo));
-    return promo;
-  }
-
-  Future<void> removePromoCode() => _updateCart(cart.value.withPromo(null));
 
   /// Обновляет корзину: СНАЧАЛА в памяти (синхронно — UI сразу видит изменения),
   /// ПОТОМ записывает в файл.
@@ -169,21 +159,17 @@ class CoffeeShopFacade {
     final created = await _api.createOrder(
       items: current.items,
       pickupInMinutes: pickupInMinutes,
-      promoCode: current.promo?.code,
       comment: comment,
     );
 
-    // Суммы берём из ответа сервера: последнее слово по цене — за ним.
+    // Сумму берём из ответа сервера: последнее слово по цене — за ним.
     final order = Order(
       id: created.id,
       number: created.number,
       createdAt: created.createdAt,
       status: created.status,
-      subtotal: created.subtotal,
-      discount: created.discount,
       total: created.total,
       pickupInMinutes: pickupInMinutes,
-      promoCode: current.promo?.code,
       comment: comment,
       items: current.items,
     );
@@ -227,7 +213,7 @@ class CoffeeShopFacade {
         items.add(item);
       }
     }
-    await _updateCart(cart.value.withItems(items));
+    await _updateCart(Cart(items: items));
   }
 
   Future<void> deleteOrder(String orderId) async {

@@ -9,7 +9,7 @@ import 'product_image.dart';
 ///   ├─ 1. картинка на весь баннер
 ///   ├─ 2. полупрозрачный градиент (чтобы текст читался)
 ///   ├─ 3. Align(centerLeft) → текст акции
-///   ├─ 4. Align(topRight) → значок «%» или «→»
+///   ├─ 4. Align(topRight) → значок «→»
 ///   └─ 5. прозрачный InkWell поверх всего — ловит нажатие
 class PromoBannerCard extends StatelessWidget {
   const PromoBannerCard({super.key, required this.banner, required this.onTap});
@@ -19,8 +19,6 @@ class PromoBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final code = banner.promoCode;
-
     return SizedBox(
       width: 300,
       child: ClipRRect(
@@ -73,42 +71,20 @@ class PromoBannerCard extends StatelessWidget {
                           style: const TextStyle(color: Color(0xDDFFFFFF), fontSize: 12),
                         ),
                       ),
-                      if (code != null) ...[
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.white),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            code,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
               ),
             ),
             // 4. Значок в правом верхнем углу
-            Align(
+            const Align(
               alignment: Alignment.topRight,
               child: Padding(
-                padding: const EdgeInsets.all(8),
+                padding: EdgeInsets.all(8),
                 child: CircleAvatar(
                   radius: 14,
                   backgroundColor: Colors.white,
-                  child: Icon(
-                    code != null ? Icons.percent : Icons.arrow_forward,
-                    size: 16,
-                    color: const Color(0xFF5D4037),
-                  ),
+                  child: Icon(Icons.arrow_forward, size: 16, color: Color(0xFF5D4037)),
                 ),
               ),
             ),

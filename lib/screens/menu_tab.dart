@@ -97,23 +97,14 @@ class _MenuTabState extends State<MenuTab> {
     }
   }
 
-  /// Нажатие на баннер: применить промокод или открыть товар.
+  /// Нажатие на баннер: загрузить товар акции и открыть его.
   Future<void> _onPromoTap(PromoBanner banner) async {
     final messenger = ScaffoldMessenger.of(context);
-    final code = banner.promoCode;
-    final productId = banner.productId;
 
     try {
-      if (code != null) {
-        final promo = await widget.facade.applyPromoCode(code);
-        messenger.showSnackBar(SnackBar(
-          content: Text('Промокод ${promo.code} применён: ${promo.description}'),
-        ));
-      } else if (productId != null) {
-        final product = await widget.facade.getProduct(productId);
-        if (!mounted) return;
-        await _openProduct(product);
-      }
+      final product = await widget.facade.getProduct(banner.productId);
+      if (!mounted) return;
+      await _openProduct(product);
     } on Exception catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('$e')));
     }

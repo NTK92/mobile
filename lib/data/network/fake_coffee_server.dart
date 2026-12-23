@@ -13,7 +13,7 @@ import 'fake_data.dart';
 /// у Fake есть настоящая логика и состояние:
 ///  * разбирает URL и метод запроса (маршрутизация);
 ///  * фильтрует меню по категории;
-///  * проверяет промокоды и состав заказа, сам считает сумму и скидку;
+///  * проверяет состав заказа и сам считает сумму;
 ///  * ЗАПОМИНАЕТ созданные заказы (в памяти) и со временем меняет их статус;
 ///  * отвечает кодами 200/201/400/404, как настоящий backend.
 ///
@@ -35,7 +35,6 @@ class FakeCoffeeServer extends http.BaseClient {
     _addons = _listOfMaps(seed['addons']);
     _products = _listOfMaps(seed['products']);
     _promos = _listOfMaps(seed['promos']);
-    _promoCodes = _listOfMaps(seed['promoCodes']);
   }
 
   /// Задержка ответа — имитация медленной сети.
@@ -51,7 +50,6 @@ class FakeCoffeeServer extends http.BaseClient {
   late final List<Map<String, dynamic>> _addons;
   late final List<Map<String, dynamic>> _products;
   late final List<Map<String, dynamic>> _promos;
-  late final List<Map<String, dynamic>> _promoCodes;
 
   /// Созданные заказы: id → данные заказа. Это и есть «состояние» Fake.
   final Map<String, Map<String, dynamic>> _orders = {};
@@ -97,7 +95,6 @@ class FakeCoffeeServer extends http.BaseClient {
       ('GET', ['menu']) => _menu(request.url.queryParameters),
       ('GET', ['menu', final id]) => _product(id),
       ('GET', ['promos']) => (status: 200, body: _promos),
-      ('POST', ['promo-codes', 'validate']) => _validatePromo(_jsonBody(request)),
       ('POST', ['orders']) => _createOrder(_jsonBody(request)),
       ('GET', ['orders', final id]) => _orderStatus(id),
       _ => _error(404, 'Маршрут $method ${request.url.path} не найден'),
@@ -126,21 +123,12 @@ class FakeCoffeeServer extends http.BaseClient {
     return (status: 200, body: _full(product));
   }
 
-  /// POST /promo-codes/validate {"code": "COFFEE10"}
-  ({int status, Object body}) _validatePromo(Map<String, dynamic> body) {
-    final code = (body['code'] as String?)?.trim().toUpperCase() ?? '';
-    if (code.isEmpty) return _error(400, 'Введите промокод');
-    final promo = _findPromo(code);
-    if (promo == null) return _error(404, 'Промокод «$code» не найден');
-    return (status: 200, body: promo);
-  }
-
   /// POST /orders — проверяем заказ, считаем сумму, сохраняем у себя.
   ({int status, Object body}) _createOrder(Map<String, dynamic> body) {
     final items = body['items'] as List<dynamic>? ?? const [];
     if (items.isEmpty) return _error(400, 'Заказ пуст');
 
-    var subtotal = 0;
+    var total = 0;
     for (final raw in items) {
       final item = raw as Map<String, dynamic>;
       final product = _findProduct(item['productId'] as int?);
@@ -162,22 +150,7 @@ class FakeCoffeeServer extends http.BaseClient {
 
       final quantity = item['quantity'] as int? ?? 0;
       if (quantity < 1 || quantity > 50) return _error(400, 'Неверное количество');
-      subtotal += unitPrice * quantity;
-    }
-
-    // Промокод необязателен. Если указан — он должен существовать.
-    final code = (body['promoCode'] as String?)?.toUpperCase();
-    var discount = 0;
-    if (code != null && code.isNotEmpty) {
-      final promo = _findPromo(code);
-      if (promo == null) return _error(400, 'Промокод «$code» недействителен');
-      if (subtotal >= (promo['minTotal'] as int)) {
-        final percent = promo['percent'] as int?;
-        final amount = promo['amount'] as int?;
-        discount = percent != null
-            ? (subtotal * percent / 100).round()
-            : min(amount ?? 0, subtotal);
-      }
+      total += unitPrice * quantity;
     }
 
     final createdAt = _now();
@@ -186,9 +159,7 @@ class FakeCoffeeServer extends http.BaseClient {
       'number': 'A-${_nextNumber++}',
       'status': 'accepted',
       'createdAt': createdAt.toIso8601String(),
-      'subtotal': subtotal,
-      'discount': discount,
-      'total': subtotal - discount,
+      'total': total,
     };
     _orders[order['id'] as String] = order;
     return (status: 201, body: order); // 201 Created
@@ -225,9 +196,6 @@ class FakeCoffeeServer extends http.BaseClient {
 
   Map<String, dynamic>? _findProduct(int? id) =>
       id == null ? null : _products.where((p) => p['id'] == id).firstOrNull;
-
-  Map<String, dynamic>? _findPromo(String code) =>
-      _promoCodes.where((p) => p['code'] == code).firstOrNull;
 
   /// Краткая карточка для списка: без размеров, добавок и состава,
   /// но с вычисленной минимальной ценой «от ...».

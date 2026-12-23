@@ -14,66 +14,27 @@ import 'order_success_screen.dart';
 /// Экран не загружает корзину сам: он ПОДПИСАН на `facade.cart` (ValueNotifier)
 /// через ValueListenableBuilder и перерисовывается при любом изменении корзины —
 /// в том числе сделанном на другом экране (например, «Повторить заказ»).
-class CartTab extends StatefulWidget {
+class CartTab extends StatelessWidget {
   const CartTab({super.key, required this.facade, required this.onShowOrders});
 
   final CoffeeShopFacade facade;
   final VoidCallback onShowOrders;
 
-  @override
-  State<CartTab> createState() => _CartTabState();
-}
-
-class _CartTabState extends State<CartTab> {
-  final _promoController = TextEditingController();
-  bool _applyingPromo = false;
-
-  @override
-  void dispose() {
-    _promoController.dispose();
-    super.dispose();
-  }
-
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
-  }
-
-  Future<void> _applyPromo() async {
-    final code = _promoController.text.trim();
-    if (code.isEmpty) return;
-    FocusScope.of(context).unfocus(); // спрятать клавиатуру
-
-    setState(() => _applyingPromo = true);
-    try {
-      final promo = await widget.facade.applyPromoCode(code);
-      if (!mounted) return;
-      _promoController.clear();
-      _showMessage('Промокод применён: ${promo.description}');
-    } on Exception catch (e) {
-      if (mounted) _showMessage('$e');
-    } finally {
-      // finally выполняется всегда — и при успехе, и при ошибке
-      if (mounted) setState(() => _applyingPromo = false);
-    }
-  }
-
   /// Оформление: «вперёд» на экран оформления, «назад» получаем созданный заказ,
   /// затем снова «вперёд» — на экран успеха, передавая ему этот заказ.
-  Future<void> _checkout(Cart cart) async {
+  Future<void> _checkout(BuildContext context, Cart cart) async {
     final order = await Navigator.push<Order>(
       context,
       MaterialPageRoute(
-        builder: (_) => CheckoutScreen(facade: widget.facade, cart: cart),
+        builder: (_) => CheckoutScreen(facade: facade, cart: cart),
       ),
     );
-    if (order == null || !mounted) return; // пользователь вернулся без заказа
+    if (order == null || !context.mounted) return; // пользователь вернулся без заказа
 
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => OrderSuccessScreen(order: order, onShowOrders: widget.onShowOrders),
+        builder: (_) => OrderSuccessScreen(order: order, onShowOrders: onShowOrders),
       ),
     );
   }
@@ -81,7 +42,7 @@ class _CartTabState extends State<CartTab> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Cart>(
-      valueListenable: widget.facade.cart,
+      valueListenable: facade.cart,
       builder: (context, cart, _) {
         if (cart.isEmpty) {
           return const EmptyState(
@@ -112,24 +73,17 @@ class _CartTabState extends State<CartTab> {
                         child: Icon(Icons.delete_outline),
                       ),
                     ),
-                    onDismissed: (_) => widget.facade.removeFromCart(item.id),
+                    onDismissed: (_) => facade.removeFromCart(item.id),
                     child: _CartItemTile(
                       item: item,
-                      onChanged: (newQuantity) => widget.facade
-                          .changeQuantity(item.id, newQuantity - item.quantity),
+                      onChanged: (newQuantity) =>
+                          facade.changeQuantity(item.id, newQuantity - item.quantity),
                     ),
                   );
                 },
               ),
             ),
-            _Summary(
-              cart: cart,
-              promoController: _promoController,
-              applyingPromo: _applyingPromo,
-              onApplyPromo: _applyPromo,
-              onRemovePromo: widget.facade.removePromoCode,
-              onCheckout: () => _checkout(cart),
-            ),
+            _Summary(cart: cart, onCheckout: () => _checkout(context, cart)),
           ],
         );
       },
@@ -174,28 +128,16 @@ class _CartItemTile extends StatelessWidget {
   }
 }
 
-/// Нижняя панель: промокод, суммы и кнопка оформления.
+/// Нижняя панель: сумма и кнопка оформления.
 class _Summary extends StatelessWidget {
-  const _Summary({
-    required this.cart,
-    required this.promoController,
-    required this.applyingPromo,
-    required this.onApplyPromo,
-    required this.onRemovePromo,
-    required this.onCheckout,
-  });
+  const _Summary({required this.cart, required this.onCheckout});
 
   final Cart cart;
-  final TextEditingController promoController;
-  final bool applyingPromo;
-  final VoidCallback onApplyPromo;
-  final VoidCallback onRemovePromo;
   final VoidCallback onCheckout;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final promo = cart.promo;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -207,62 +149,7 @@ class _Summary extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (promo == null)
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: promoController,
-                    textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      hintText: 'Промокод (например, COFFEE10)',
-                      prefixIcon: Icon(Icons.local_offer_outlined),
-                      isDense: true,
-                      border: OutlineInputBorder(),
-                    ),
-                    onSubmitted: (_) => onApplyPromo(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.tonal(
-                  onPressed: applyingPromo ? null : onApplyPromo,
-                  child: applyingPromo
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Применить'),
-                ),
-              ],
-            )
-          else ...[
-            Row(
-              children: [
-                Icon(Icons.local_offer, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Expanded(child: Text('${promo.code}: ${promo.description}')),
-                IconButton(
-                  tooltip: 'Убрать промокод',
-                  onPressed: onRemovePromo,
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            // Промокод есть, но сумма меньше минимальной — подсказываем.
-            if (cart.subtotal < promo.minTotal)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Добавьте ещё на ${rub(promo.minTotal - cart.subtotal)}, чтобы получить скидку',
-                  style: TextStyle(color: theme.colorScheme.error, fontSize: 12),
-                ),
-              ),
-          ],
-          const SizedBox(height: 8),
-          PriceRow(label: 'Сумма', value: rub(cart.subtotal)),
-          if (cart.discount > 0) PriceRow(label: 'Скидка', value: rub(-cart.discount)),
-          PriceRow(label: 'Итого', value: rub(cart.total), bold: true),
+          PriceRow(label: 'Итого', value: rub(cart.total)),
           const SizedBox(height: 12),
           FilledButton.icon(
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),

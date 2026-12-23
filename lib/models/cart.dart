@@ -1,5 +1,4 @@
 import 'product.dart';
-import 'promo.dart';
 
 /// Позиция корзины: конкретный товар в конкретном размере с выбранными добавками.
 ///
@@ -75,47 +74,28 @@ class CartItem {
       };
 }
 
-/// Корзина целиком: позиции + применённый промокод (может отсутствовать).
+/// Корзина целиком: список позиций.
 /// Хранится в JSON-файле cart.json.
 class Cart {
-  const Cart({this.items = const [], this.promo});
+  const Cart({this.items = const []});
 
   final List<CartItem> items;
-  final PromoCode? promo;
 
   bool get isEmpty => items.isEmpty;
 
   /// Сколько всего штук в корзине (для значка на вкладке).
   int get itemCount => items.fold(0, (sum, item) => sum + item.quantity);
 
-  /// Сумма без скидки.
-  int get subtotal => items.fold(0, (sum, item) => sum + item.total);
+  /// Сумма всех позиций.
+  int get total => items.fold(0, (sum, item) => sum + item.total);
 
-  /// `promo?.discountFor(...)` вернёт null, если промокода нет; `?? 0` заменит на 0.
-  int get discount => promo?.discountFor(subtotal) ?? 0;
-
-  int get total => subtotal - discount;
-
-  /// Новая корзина с другими позициями (промокод сохраняется).
-  Cart withItems(List<CartItem> newItems) => Cart(items: newItems, promo: promo);
-
-  /// Новая корзина с другим промокодом. Передайте null, чтобы убрать промокод.
-  /// (Обычный copyWith({PromoCode? promo}) так не умеет: null там значит
-  /// «не менять», поэтому для промокода отдельный метод.)
-  Cart withPromo(PromoCode? newPromo) => Cart(items: items, promo: newPromo);
-
-  factory Cart.fromJson(Map<String, dynamic> json) {
-    final rawPromo = json['promo'] as Map<String, dynamic>?;
-    return Cart(
-      items: (json['items'] as List<dynamic>? ?? const [])
-          .map((e) => CartItem.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      promo: rawPromo == null ? null : PromoCode.fromJson(rawPromo),
-    );
-  }
+  factory Cart.fromJson(Map<String, dynamic> json) => Cart(
+        items: (json['items'] as List<dynamic>? ?? const [])
+            .map((e) => CartItem.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
 
   Map<String, dynamic> toJson() => {
         'items': items.map((i) => i.toJson()).toList(),
-        'promo': promo?.toJson(),
       };
 }

@@ -162,19 +162,17 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/// Строка «название ........ сумма» для итогов.
+/// Строка «Итого ........ сумма».
 class PriceRow extends StatelessWidget {
-  const PriceRow({super.key, required this.label, required this.value, this.bold = false});
+  const PriceRow({super.key, required this.label, required this.value});
 
   final String label;
   final String value;
-  final bool bold;
 
   @override
   Widget build(BuildContext context) {
-    final style = bold
-        ? Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)
-        : Theme.of(context).textTheme.bodyMedium;
+    final style =
+        Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(

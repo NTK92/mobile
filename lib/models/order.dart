@@ -28,12 +28,9 @@ class Order {
     required this.number,
     required this.createdAt,
     required this.status,
-    required this.subtotal,
-    required this.discount,
     required this.total,
     required this.pickupInMinutes,
     required this.items,
-    this.promoCode,
     this.comment,
   });
 
@@ -44,16 +41,13 @@ class Order {
   final String number;
   final DateTime createdAt;
   final OrderStatus status;
-  final int subtotal;
-  final int discount;
   final int total;
 
   /// Через сколько минут гость заберёт заказ.
   final int pickupInMinutes;
   final List<CartItem> items;
 
-  // Необязательные поля
-  final String? promoCode;
+  /// Комментарий бариста (необязательный).
   final String? comment;
 
   /// Сколько штук всего в заказе.
@@ -67,12 +61,9 @@ class Order {
         number: number,
         createdAt: createdAt,
         status: status ?? this.status,
-        subtotal: subtotal,
-        discount: discount,
         total: total,
         pickupInMinutes: pickupInMinutes,
         items: items,
-        promoCode: promoCode,
         comment: comment,
       );
 }

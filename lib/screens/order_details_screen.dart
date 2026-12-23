@@ -51,7 +51,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     final order = _order;
     final theme = Theme.of(context);
     final comment = order.comment;
-    final promoCode = order.promoCode;
 
     return Scaffold(
       appBar: AppBar(title: Text('Заказ ${order.number}')),
@@ -86,13 +85,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             child: Column(
               children: [
                 const Divider(),
-                PriceRow(label: 'Сумма', value: rub(order.subtotal)),
-                if (order.discount > 0)
-                  PriceRow(
-                    label: promoCode != null ? 'Скидка ($promoCode)' : 'Скидка',
-                    value: rub(-order.discount),
-                  ),
-                PriceRow(label: 'Итого', value: rub(order.total), bold: true),
+                PriceRow(label: 'Итого', value: rub(order.total)),
               ],
             ),
           ),

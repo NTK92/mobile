@@ -21,8 +21,7 @@ abstract class CartRepository {
 ///
 /// Пример содержимого файла:
 /// {
-///   "items": [{"productId": 2, "title": "Капучино", "sizeCode": "M", ...}],
-///   "promo": {"code": "COFFEE10", "percent": 10, ...}
+///   "items": [{"productId": 2, "title": "Капучино", "sizeCode": "M", ...}]
 /// }
 class FileCartRepository implements CartRepository {
   /// [directoryProvider] — функция, возвращающая папку для файла.

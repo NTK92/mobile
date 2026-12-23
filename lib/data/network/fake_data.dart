@@ -155,14 +155,9 @@ const String fakeServerSeedJson = r'''
   ],
 
   "promos": [
-    {"id": 1, "title": "−10% на весь заказ", "subtitle": "Нажмите, чтобы применить код COFFEE10", "image": "promo_1.png", "promoCode": "COFFEE10", "productId": null},
-    {"id": 2, "title": "Неделя матчи", "subtitle": "Попробуйте матча-латте", "image": "promo_2.png", "promoCode": null, "productId": 5},
-    {"id": 3, "title": "−100 ₽ к завтраку", "subtitle": "Код WELCOME при заказе от 500 ₽", "image": "promo_3.png", "promoCode": "WELCOME", "productId": null}
-  ],
-
-  "promoCodes": [
-    {"code": "COFFEE10", "description": "Скидка 10% на весь заказ", "percent": 10, "amount": null, "minTotal": 0},
-    {"code": "WELCOME", "description": "Скидка 100 ₽ при заказе от 500 ₽", "percent": null, "amount": 100, "minTotal": 500}
+    {"id": 1, "title": "Раф по акции", "subtitle": "260 ₽ вместо 290 ₽", "image": "promo_1.png", "productId": 4},
+    {"id": 2, "title": "Неделя матчи", "subtitle": "Попробуйте матча-латте", "image": "promo_2.png", "productId": 5},
+    {"id": 3, "title": "Доброе утро!", "subtitle": "Круассан к вашему кофе", "image": "promo_3.png", "productId": 15}
   ]
 }
 ''';

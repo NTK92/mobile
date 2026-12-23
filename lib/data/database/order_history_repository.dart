@@ -47,12 +47,9 @@ class SqliteOrderHistoryRepository implements OrderHistoryRepository {
         number: row['number'] as String,
         createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
         status: OrderStatus.fromString(row['status'] as String?),
-        subtotal: row['subtotal'] as int,
-        discount: row['discount'] as int,
         total: row['total'] as int,
         pickupInMinutes: row['pickup_minutes'] as int,
-        promoCode: row['promo_code'] as String?, // столбец может быть NULL
-        comment: row['comment'] as String?,
+        comment: row['comment'] as String?, // столбец может быть NULL
         items: itemsByOrder[id] ?? const [],
       );
     }).toList();
@@ -70,11 +67,8 @@ class SqliteOrderHistoryRepository implements OrderHistoryRepository {
           'number': order.number,
           'created_at': order.createdAt.millisecondsSinceEpoch,
           'status': order.status.name,
-          'subtotal': order.subtotal,
-          'discount': order.discount,
           'total': order.total,
           'pickup_minutes': order.pickupInMinutes,
-          'promo_code': order.promoCode,
           'comment': order.comment,
         },
         conflictAlgorithm: ConflictAlgorithm.replace,

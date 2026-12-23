@@ -77,10 +77,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: Column(
               children: [
                 const Divider(),
-                PriceRow(label: 'Сумма', value: rub(cart.subtotal)),
-                if (cart.discount > 0)
-                  PriceRow(label: 'Скидка (${cart.promo?.code})', value: rub(-cart.discount)),
-                PriceRow(label: 'К оплате', value: rub(cart.total), bold: true),
+                PriceRow(label: 'К оплате', value: rub(cart.total)),
               ],
             ),
           ),

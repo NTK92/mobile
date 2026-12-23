@@ -73,15 +73,6 @@ void main() {
       expect(facade.cart.value.isEmpty, isTrue);
     });
 
-    test('промокод проверяется на сервере и сохраняется в корзине', () async {
-      await facade.addToCart(product: cappuccino, size: sizeM, quantity: 2);
-
-      await facade.applyPromoCode('COFFEE10');
-
-      expect(cartRepo.saved.promo?.code, 'COFFEE10');
-      expect(facade.cart.value.discount, 46); // 10% от 460
-    });
-
     test('корзина восстанавливается из хранилища при запуске', () async {
       await facade.addToCart(product: cappuccino, size: sizeM);
 
@@ -100,13 +91,11 @@ void main() {
   group('заказы (сеть + SQLite + файл)', () {
     test('оформление: заказ в истории, корзина очищена', () async {
       await facade.addToCart(product: cappuccino, size: sizeM, addons: [vanilla], quantity: 2);
-      await facade.applyPromoCode('COFFEE10');
       final revisionBefore = facade.ordersRevision.value;
 
       final order = await facade.placeOrder(pickupInMinutes: 15, comment: 'Погорячее');
 
-      expect(order.total, 486); // сумму посчитал сервер
-      expect(order.promoCode, 'COFFEE10');
+      expect(order.total, 540); // сумму посчитал сервер
       expect(historyRepo.orders.single.id, order.id); // сохранён «в SQLite»
       expect(facade.cart.value.isEmpty, isTrue); // корзина очищена
       expect(cartRepo.saved.isEmpty, isTrue); // и в «файле» тоже

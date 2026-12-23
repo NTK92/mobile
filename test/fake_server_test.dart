@@ -51,48 +51,27 @@ void main() {
       expect(full.addons.map((a) => a.id), contains('vanilla'));
     });
 
+    test('каждый баннер акции ведёт на существующий товар', () async {
+      for (final banner in await api.fetchPromos()) {
+        expect((await api.fetchProduct(banner.productId)).id, banner.productId);
+      }
+    });
+
     test('несуществующий товар → 404', () {
       expect(api.fetchProduct(12345), throwsA(isA<ApiException>()));
     });
   });
 
-  group('промокоды', () {
-    test('известный код', () async {
-      final promo = await api.validatePromoCode('coffee10'); // регистр не важен
-      expect(promo.code, 'COFFEE10');
-      expect(promo.percent, 10);
-    });
-
-    test('неизвестный код → 404', () {
-      expect(
-        api.validatePromoCode('FREE'),
-        throwsA(isA<ApiException>().having((e) => e.statusCode, 'code', 404)),
-      );
-    });
-  });
-
   group('заказы', () {
-    test('сервер сам считает сумму и скидку', () async {
+    test('сервер сам считает сумму', () async {
       const vanilla = Addon(id: 'vanilla', title: 'Ваниль', price: 40);
-      // Капучино M = 230 ₽ + ваниль 40 ₽ = 270 ₽ × 2 = 540 ₽, скидка 10% = 54 ₽
+      // Капучино M = 230 ₽ + ваниль 40 ₽ = 270 ₽ × 2 = 540 ₽
       final created = await api.createOrder(
         items: [cappuccinoM(addons: [vanilla], quantity: 2)],
         pickupInMinutes: 15,
-        promoCode: 'COFFEE10',
       );
-      expect(created.subtotal, 540);
-      expect(created.discount, 54);
-      expect(created.total, 486);
+      expect(created.total, 540);
       expect(created.status, OrderStatus.accepted);
-    });
-
-    test('WELCOME не срабатывает на сумму меньше 500 ₽', () async {
-      final created = await api.createOrder(
-        items: [cappuccinoM()],
-        pickupInMinutes: 5,
-        promoCode: 'WELCOME',
-      );
-      expect(created.discount, 0);
     });
 
     test('недоступная добавка → 400', () {

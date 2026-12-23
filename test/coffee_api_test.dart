@@ -58,7 +58,7 @@ void main() {
         201,
         '{"id": "ord_1", "number": "A-101", "status": "accepted", '
             '"createdAt": "2026-12-08T10:00:00.000", '
-            '"subtotal": 540, "discount": 54, "total": 486}'
+            '"total": 540}'
       ),
     });
     final api = CoffeeApi(client: stub, baseUrl: baseUrl);
@@ -77,19 +77,18 @@ void main() {
         ),
       ],
       pickupInMinutes: 15,
-      promoCode: 'COFFEE10',
     );
 
     // Ответ разобран
     expect(created.number, 'A-101');
     expect(created.status, OrderStatus.accepted);
-    expect(created.total, 486);
+    expect(created.total, 540);
 
     // Запрос сформирован правильно
     final request = stub.requests.single;
     expect(request.method, 'POST');
     final body = jsonDecode(request.body) as Map<String, dynamic>;
-    expect(body['promoCode'], 'COFFEE10');
+    expect(body['pickupInMinutes'], 15);
     expect(body['items'][0], {
       'productId': 2,
       'size': 'M',

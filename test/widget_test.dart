@@ -2,6 +2,7 @@ import 'package:coffee_shop/app.dart';
 import 'package:coffee_shop/data/network/coffee_api.dart';
 import 'package:coffee_shop/data/network/fake_coffee_server.dart';
 import 'package:coffee_shop/facade/coffee_shop_facade.dart';
+import 'package:coffee_shop/utils/format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,6 +47,38 @@ void main() {
 
     expect(find.text('«Капучино» добавлен в корзину'), findsOneWidget);
     expect(facade.cart.value.itemCount, 1);
+  });
+
+  testWidgets('корзина → оформление → «Заказ принят» → история', (tester) async {
+    // Кладём товар через фасад: экран корзины подписан на него и обновится сам
+    final product = await tester.runAsync(() => facade.getProduct(2));
+    await facade.addToCart(product: product!, size: product.sizes.first, quantity: 2);
+
+    await tester.pumpWidget(CoffeeShopApp(facade: facade));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Корзина'));
+    await tester.pumpAndSettle();
+    expect(find.text('Итого'), findsOneWidget);
+
+    await tester.tap(find.text('Оформить заказ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Подтвердить · ${rub(380)}'));
+    await tester.pumpAndSettle();
+
+    // Оформление вернуло заказ «назад», корзина открыла экран успеха
+    expect(find.text('К оплате: ${rub(380)}'), findsOneWidget);
+    expect(facade.cart.value.isEmpty, isTrue);
+    expect(await facade.getOrderHistory(), hasLength(1));
+  });
+
+  testWidgets('нажатие на баннер открывает товар акции', (tester) async {
+    await tester.pumpWidget(CoffeeShopApp(facade: facade));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Раф по акции'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Размер'), findsOneWidget); // открылся экран товара
   });
 
   testWidgets('выбор категории перезагружает меню', (tester) async {

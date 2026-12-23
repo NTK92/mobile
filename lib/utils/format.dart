@@ -3,14 +3,14 @@
 
 /// 1250 → «1 250 ₽».
 String rub(int value) {
-  final digits = value.abs().toString();
+  final digits = value.toString();
   final buffer = StringBuffer();
   for (var i = 0; i < digits.length; i++) {
     // Пробел-разделитель тысяч (неразрывный, чтобы «₽» не переносился).
     if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(' ');
     buffer.write(digits[i]);
   }
-  return '${value < 0 ? '−' : ''}$buffer ₽';
+  return '$buffer ₽';
 }
 
 /// DateTime → «08.12.2026 15:04» (без пакета intl).

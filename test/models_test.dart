@@ -1,7 +1,6 @@
 import 'package:coffee_shop/models/cart.dart';
 import 'package:coffee_shop/models/order.dart';
 import 'package:coffee_shop/models/product.dart';
-import 'package:coffee_shop/models/promo.dart';
 import 'package:coffee_shop/utils/format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,15 +45,6 @@ void main() {
     });
   });
 
-  group('PromoCode.discountFor', () {
-    const percent = PromoCode(code: 'P', description: '', percent: 10);
-    const amount = PromoCode(code: 'A', description: '', amount: 100, minTotal: 500);
-
-    test('процентная скидка', () => expect(percent.discountFor(450), 45));
-    test('скидка суммой при достижении минимума', () => expect(amount.discountFor(600), 100));
-    test('ниже минимальной суммы — скидки нет', () => expect(amount.discountFor(499), 0));
-  });
-
   group('Cart', () {
     const vanilla = Addon(id: 'vanilla', title: 'Ваниль', price: 40);
     const caramel = Addon(id: 'caramel', title: 'Карамель', price: 40);
@@ -70,15 +60,10 @@ void main() {
           addons: addons,
         );
 
-    test('суммы и скидка', () {
-      final cart = Cart(
-        items: [item(quantity: 2)],
-        promo: const PromoCode(code: 'P', description: '', percent: 10),
-      );
+    test('количество и сумма', () {
+      final cart = Cart(items: [item(quantity: 2)]);
       expect(cart.itemCount, 2);
-      expect(cart.subtotal, 460);
-      expect(cart.discount, 46);
-      expect(cart.total, 414);
+      expect(cart.total, 460);
     });
 
     test('ключ позиции не зависит от порядка добавок', () {
@@ -87,20 +72,18 @@ void main() {
     });
 
     test('JSON туда и обратно (так корзина пишется в файл)', () {
-      final cart = Cart(
-        items: [item(addons: [vanilla])],
-        promo: const PromoCode(code: 'W', description: 'd', amount: 100, minTotal: 500),
-      );
+      final cart = Cart(items: [item(addons: [vanilla])]);
       final restored = Cart.fromJson(cart.toJson());
 
       expect(restored.items.single.addons.single.id, 'vanilla');
-      expect(restored.promo?.amount, 100);
-      expect(restored.promo?.percent, isNull);
     });
 
-    test('withPromo(null) убирает промокод', () {
-      const cart = Cart(promo: PromoCode(code: 'P', description: '', percent: 5));
-      expect(cart.withPromo(null).promo, isNull);
+    test('старый cart.json с промокодом читается без ошибок', () {
+      final cart = Cart.fromJson({
+        'items': [item().toJson()],
+        'promo': {'code': 'COFFEE10'}, // поле из прошлой версии просто не читаем
+      });
+      expect(cart.total, 230);
     });
   });
 
@@ -112,6 +95,6 @@ void main() {
 
   test('форматирование цены', () {
     expect(rub(1250), '1 250 ₽');
-    expect(rub(-46), '−46 ₽');
+    expect(rub(90), '90 ₽');
   });
 }

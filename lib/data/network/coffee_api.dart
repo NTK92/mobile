@@ -37,8 +37,6 @@ typedef CreatedOrder = ({
   String number,
   OrderStatus status,
   DateTime createdAt,
-  int subtotal,
-  int discount,
   int total,
 });
 
@@ -97,22 +95,15 @@ class CoffeeApi {
         .toList();
   }
 
-  /// POST /promo-codes/validate {"code": "..."} → описание промокода или 404.
-  Future<PromoCode> validatePromoCode(String code) async {
-    final json = await _post('/promo-codes/validate', {'code': code});
-    return PromoCode.fromJson(json as Map<String, dynamic>);
-  }
-
   /// POST /orders — отправка заказа. Тело запроса — JSON:
   /// {"items":[{"productId":1,"size":"M","addons":["vanilla"],"quantity":2}],
-  ///  "promoCode":"COFFEE10","comment":"...","pickupInMinutes":15}
+  ///  "comment":"...","pickupInMinutes":15}
   ///
   /// Цены мы НЕ отправляем: сервер считает сумму сам по своему меню
   /// (клиенту доверять нельзя — цену в запросе можно подделать).
   Future<CreatedOrder> createOrder({
     required List<CartItem> items,
     required int pickupInMinutes,
-    String? promoCode,
     String? comment,
   }) async {
     final body = {
@@ -126,7 +117,6 @@ class CoffeeApi {
           },
       ],
       'pickupInMinutes': pickupInMinutes,
-      'promoCode': promoCode,
       'comment': comment,
     };
     final json = await _post('/orders', body) as Map<String, dynamic>;
@@ -135,8 +125,6 @@ class CoffeeApi {
       number: json['number'] as String,
       status: OrderStatus.fromString(json['status'] as String?),
       createdAt: DateTime.parse(json['createdAt'] as String),
-      subtotal: json['subtotal'] as int,
-      discount: json['discount'] as int,
       total: json['total'] as int,
     );
   }

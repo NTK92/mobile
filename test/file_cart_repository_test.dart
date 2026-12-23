@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:coffee_shop/data/files/cart_repository.dart';
 import 'package:coffee_shop/models/cart.dart';
-import 'package:coffee_shop/models/promo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Тест НАСТОЯЩЕЙ работы с файлом: вместо папки документов телефона
@@ -37,7 +36,6 @@ void main() {
           quantity: 2,
         ),
       ],
-      promo: PromoCode(code: 'COFFEE10', description: '−10%', percent: 10),
     );
 
     await repo.save(cart);
@@ -46,8 +44,7 @@ void main() {
     expect(cartFile().existsSync(), isTrue);
     expect(cartFile().readAsStringSync(), contains('"title": "Чизкейк"'));
     expect(loaded.items.single.quantity, 2);
-    expect(loaded.promo?.code, 'COFFEE10');
-    expect(loaded.total, 522);
+    expect(loaded.total, 580);
   });
 
   test('повреждённый файл не роняет приложение', () async {
